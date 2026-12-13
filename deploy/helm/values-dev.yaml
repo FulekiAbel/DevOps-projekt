@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: ghcr.io/fulekiabel/devops-projekt
   tag: latest
-  digest: ""
+  digest: "sha256:8d34b5b16f3cb3893eed45b1a9ba2fd55f6701c86ae6d122d69bc66a829b0a85"
 secretName: study-planner-dev-secrets
 database:
   name: study_planner_dev
