@@ -53,7 +53,7 @@ jobs:
             helm template study-planner deploy/helm -f "deploy/helm/values-$environment.yaml" > "$RUNNER_TEMP/helm-rendered/$environment.yaml"
           done
       - name: Block critical findings in rendered Kubernetes configuration
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: ${{ runner.temp }}/helm-rendered
@@ -63,7 +63,7 @@ jobs:
       - run: pytest
       - run: pip-audit -r requirements.txt
       - name: Block critical source, dependency, secret and configuration findings
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -72,7 +72,7 @@ jobs:
           severity: CRITICAL
           exit-code: "1"
       - name: Save complete source and dependency scan report
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -81,7 +81,7 @@ jobs:
           output: trivy-fs-report.json
           exit-code: "0"
       - name: Save rendered Kubernetes configuration scan report
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: ${{ runner.temp }}/helm-rendered
@@ -124,14 +124,14 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.image.outputs.name }}:${{ github.sha }}
           format: table
           severity: CRITICAL
           exit-code: "1"
       - name: Save complete container scan report
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.image.outputs.name }}:${{ github.sha }}
           format: json
