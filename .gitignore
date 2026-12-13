@@ -1,0 +1,51 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*sealed-secret*key*
+*.kubeconfig
+
+# Local databases and backups
+backups/
+*.dump
+*.sql
+*.sqlite3
+*.db
+
+# Python, test, and tool caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+playwright-report/
+test-results/
+.playwright/
+
+# Build and collected static output
+staticfiles/
+dist/
+build/
+*.egg-info/
+
+# Operating system, editor, and temporary files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.tar
+*.zip
+*.bak
+*.tmp
+*~
+
+# IDE-injected runtime hooks, not project source
+.github/modernize/.runtime/

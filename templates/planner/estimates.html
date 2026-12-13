@@ -1,0 +1,26 @@
+{% extends "planner/base.html" %}
+{% block title %}Becslések · Study-Track{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Becslések</h1><p>A szabályalapú kiinduló becslés a te jóváhagyásoddal változik.</p></div>
+</div>
+{% for task in tasks %}
+<section class="card" style="margin-bottom:14px">
+  <div class="section-heading">
+    <div><h2>{{ task.title }}</h2><p>{{ task.course.name }} · {{ task.get_kind_display }} · {{ task.get_difficulty_display }}</p></div>
+    <span class="badge indigo">{{ task.accepted_estimate_minutes }} perc</span>
+  </div>
+  {% with estimate=task.estimates.first %}
+    {% if estimate %}<p class="muted" style="font-size:11px">Szabályalapú becslés: {{ estimate.rule_minutes }} perc{% if estimate.ai_minutes %} · AI-javaslat: {{ estimate.ai_minutes }} perc{% endif %}</p>{% endif %}
+  {% endwith %}
+  <div class="quick-actions" style="justify-content:flex-start;flex-wrap:wrap">
+    <form method="post" action="{% url 'estimate-suggest' task.pk %}">{% csrf_token %}<button class="secondary" type="submit">Új javaslat</button></form>
+    <form class="inline" method="post" action="{% url 'estimate-accept' task.pk %}">{% csrf_token %}
+      <label for="estimate-{{ task.pk }}">Saját becslés percben</label>
+      <input id="estimate-{{ task.pk }}" name="accepted_estimate_minutes" type="number" min="25" value="{{ task.accepted_estimate_minutes }}" required>
+      <button type="submit">Becslés mentése</button>
+    </form>
+  </div>
+</section>
+{% empty %}<section class="card empty-state">Nincs aktív feladat becslésre.</section>{% endfor %}
+{% endblock %}

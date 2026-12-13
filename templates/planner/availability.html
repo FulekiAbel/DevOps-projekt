@@ -1,0 +1,31 @@
+{% extends "planner/base.html" %}
+{% block title %}Elérhetőség és beállítások · Study-Track{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Elérhetőség és beállítások</h1><p>A heti naptár csak a megadott időablakokba tervez.</p></div>
+</div>
+<div class="dashboard-layout">
+  <section class="card">
+    <div class="section-heading"><div><h2>Heti elérhetőség</h2><p>Adj meg ismétlődő tanulási idősávokat.</p></div></div>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Idősáv hozzáadása</button></form>
+    <div class="side-list" style="margin-top:20px">
+      {% for rule in rules %}
+      <div class="plan-summary"><div><strong>{{ rule.get_weekday_display }}</strong><p>{{ rule.start_time|time:"H:i" }}–{{ rule.end_time|time:"H:i" }}</p></div><span class="badge indigo">Hetente</span></div>
+      {% empty %}<div class="empty-state">Még nincs heti elérhetőség beállítva.</div>{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="section-heading"><div><h2>Dátumhoz kötött kivétel</h2><p>A kivétel az adott nap teljes heti beosztását felülírja.</p></div></div>
+    <form method="post">
+      <input type="hidden" name="form_type" value="exception">
+      {% csrf_token %}{{ exception_form.as_p }}
+      <button type="submit">Kivétel mentése</button>
+    </form>
+    <div class="side-list" style="margin-top:20px">
+      {% for exception in exceptions %}
+      <div class="plan-summary"><div><strong>{{ exception.date|date:"Y. M. d." }}</strong><p>{% if exception.is_closed %}Egész nap zárva{% else %}{{ exception.start_time|time:"H:i" }}–{{ exception.end_time|time:"H:i" }}{% endif %}</p></div><span class="badge warning">Kivétel</span></div>
+      {% empty %}<div class="empty-state">Nincs dátumhoz kötött kivétel.</div>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

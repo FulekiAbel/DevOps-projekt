@@ -1,0 +1,45 @@
+{% extends "planner/base.html" %}
+{% block title %}{{ plan.number }}. tervverzió · Study-Track{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{{ plan.number }}. verzió · {{ plan.get_status_display }}</h1>
+    <p>{% if plan.status == "preview" %}Ellenőrizd a javasolt beosztást, majd hagyd jóvá.{% else %}A tanulási terv heti naptárnézete és ütemezett blokkjai.{% endif %}</p>
+  </div>
+  <a class="button secondary" href="{% url 'dashboard' %}">Vissza az áttekintéshez</a>
+</div>
+{% if plan.stale %}<div class="message error">Ez az előnézet elavult, jóváhagyás előtt készíts újat.</div>{% endif %}
+<div class="detail-grid">
+  <div class="detail-stat"><span>Kockázati szint</span><strong>{% if plan.risk == "high" %}Magas{% elif plan.risk == "tight" %}Szoros{% else %}Alacsony{% endif %}</strong></div>
+  <div class="detail-stat"><span>Kapacitáshiány</span><strong>{{ plan.deficit_minutes }} perc</strong></div>
+  <div class="detail-stat"><span>Heti beosztás</span><strong>{{ week_start|date:"M. d." }} – {{ week_end|date:"M. d." }}</strong></div>
+</div>
+
+{% include "planner/_weekly_calendar.html" %}
+
+<section class="card" style="margin-top:16px">
+  <div class="section-heading"><div><h2>Ütemezett alkalmak</h2><p>A tervben szereplő összes tanulási blokk.</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Feladat</th><th>Kezdés</th><th>Időtartam</th></tr></thead>
+      <tbody>
+      {% for item in snapshot_sessions %}
+      <tr><td>{{ item.task_title }}</td><td>{{ item.starts_at_display }}</td><td>{{ item.planned_minutes }} perc</td></tr>
+      {% empty %}<tr><td colspan="3">Nincs beütemezhető alkalom.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if plan.snapshot.deadline_checks %}
+  <h2 style="margin-top:22px">Határidő-kockázatok</h2>
+  <div class="table-wrap"><table><thead><tr><th>Határidő</th><th>Kapacitás</th><th>Igény</th><th>Hiány</th></tr></thead><tbody>
+    {% for check in plan.snapshot.deadline_checks %}<tr><td>{{ check.date }}</td><td>{{ check.capacity_minutes }} perc</td><td>{{ check.demand_minutes }} perc</td><td>{{ check.deficit_minutes }} perc</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+  {% if plan.status == "preview" %}
+  <div class="dialog-actions">
+    <form method="post" action="{% url 'plan-approve' plan.pk %}">{% csrf_token %}<button type="submit">Terv jóváhagyása</button></form>
+    <form method="post" action="{% url 'plan-reject' plan.pk %}">{% csrf_token %}<button class="danger" type="submit">Elutasítás</button></form>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

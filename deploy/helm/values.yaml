@@ -1,0 +1,30 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/fulekiabel/devops-projekt
+  tag: latest
+  digest: ""
+  pullPolicy: IfNotPresent
+secretName: study-planner-dev-secrets
+database:
+  name: study_planner_dev
+  user: study_planner_dev
+  host: postgres
+  port: 5432
+ingress:
+  enabled: true
+  host: study-planner.localhost
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+postgresResources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+postgresStorage: 1Gi

@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: study-planner-staging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/FulekiAbel/DevOps-projekt.git
+    targetRevision: main
+    path: deploy/helm
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-staging.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: study-planner-staging
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

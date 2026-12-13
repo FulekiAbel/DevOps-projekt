@@ -1,0 +1,171 @@
+{% extends "planner/base.html" %}
+{% block title %}Áttekintés · Study-Track{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Jó tanulást{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}!</h1>
+    <p>Íme a heted áttekintése és a következő lépések.</p>
+  </div>
+  <a class="button secondary" href="{% url 'availability-page' %}">Időbeosztás beállítása</a>
+</div>
+
+<section class="kpi-grid" aria-label="Heti áttekintő mutatók">
+  <article class="card kpi-card">
+    <div class="kpi-top"><span class="kpi-label">Heti tanulási idő</span><span class="kpi-icon">◷</span></div>
+    <div class="kpi-value">{% widthratio weekly_completed_minutes 60 1 %} <small>óra</small></div>
+    <div class="kpi-sub">{{ weekly_planned_minutes }} perc ütemezve · heti cél {% widthratio weekly_target_minutes 60 1 %} óra</div>
+    <div class="progress-track"><div class="progress-fill" style="width:{{ weekly_progress }}%"></div></div>
+  </article>
+  <article class="card kpi-card">
+    <div class="kpi-top"><span class="kpi-label">Közelgő határidők</span><span class="kpi-icon">⌁</span></div>
+    <div class="kpi-value">{{ deadline_count }}</div>
+    <div class="kpi-sub">{% if closest_deadline %}Legközelebb: {{ closest_deadline.due_date|date:"M. d." }} · {{ closest_deadline.title|truncatechars:27 }}{% else %}Nincs határidő a következő 7 napban{% endif %}</div>
+  </article>
+  <article class="card kpi-card">
+    <div class="kpi-top"><span class="kpi-label">Aktív terv állapota</span><span class="kpi-icon">✓</span></div>
+    {% if active_plan %}
+      <div class="kpi-value">{% if active_plan.stale %}<span class="badge warning">Elavult</span>{% else %}<span class="badge success">Aktív</span>{% endif %}</div>
+      <div class="kpi-sub">{{ active_plan.number }}. verzió · {% if active_plan.risk == "high" %}magas{% elif active_plan.risk == "tight" %}szoros{% else %}alacsony{% endif %} kockázat</div>
+    {% else %}
+      <div class="kpi-value"><span class="badge neutral">Nincs terv</span></div>
+      <div class="kpi-sub">Készíts előnézetet a feladataid ütemezéséhez.</div>
+    {% endif %}
+  </article>
+  <article class="card kpi-card">
+    <div class="kpi-top"><span class="kpi-label">Tantárgyi egyensúly</span><span class="kpi-icon">◈</span></div>
+    {% if focus_course %}
+      <div class="kpi-value" style="font-size:17px">{{ focus_course.course.name|truncatechars:24 }}</div>
+      <div class="kpi-sub">{{ focus_course.planned_minutes }} perc tervezve · {{ focus_course.active_task_count }} aktív feladat</div>
+    {% else %}
+      <div class="kpi-value"><span class="badge neutral">—</span></div>
+      <div class="kpi-sub">Adj hozzá tantárgyat és feladatot.</div>
+    {% endif %}
+  </article>
+</section>
+
+<div class="dashboard-layout">
+  <div class="dashboard-main">
+    {% include "planner/_weekly_calendar.html" %}
+
+    <section class="card">
+      <div class="section-heading">
+        <div><h2>Következő alkalmak</h2><p>Rögzítsd a tanulás eredményét a blokk után.</p></div>
+        <a class="text-link" href="{% url 'plan-preview' %}">Újratervezés</a>
+      </div>
+      <div class="quick-session-list">
+        {% for session in upcoming_sessions %}
+        <div class="quick-session">
+          <div class="quick-session-copy">
+            <div class="quick-session-title">{{ session.task_title }}</div>
+            <div class="quick-session-time">{{ session.course_name }} · {{ session.starts_at|date:"D, M. d. H:i" }} · {{ session.planned_minutes }} perc</div>
+          </div>
+          <div class="quick-actions">
+            <form method="post" action="{{ session.status_url }}">{% csrf_token %}<input type="hidden" name="status" value="missed"><button class="danger" type="submit">Elmaradt</button></form>
+          </div>
+        </div>
+        {% empty %}<div class="empty-state">Nincs további ütemezett alkalom. Készíts tervelőnézetet az aktív feladataidhoz.</div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <div><h2>Tantárgyaim</h2><p>Aktív feladatok és becsült tanulási idő.</p></div>
+        <a class="text-link" href="{% url 'course-create' %}">+ Új kurzus</a>
+      </div>
+      {% for course in courses %}
+      <div class="plan-summary" style="margin-top:9px">
+        <div><strong>{{ course.name }}</strong><p>{{ course.active_task_count }} aktív teendő</p></div>
+        <form method="post" action="{% url 'course-archive' course.pk %}">{% csrf_token %}<button class="secondary" type="submit">Archiválás</button></form>
+      </div>
+      {% empty %}<div class="empty-state">Még nincs tantárgyad.</div>{% endfor %}
+    </section>
+
+    <section class="card" id="plans">
+      <div class="section-heading"><div><h2>Tervverziók</h2><p>Előnézetek, jóváhagyott tervek és előzmények.</p></div></div>
+      {% for plan in plans %}
+      <div class="quick-session">
+        <div class="quick-session-copy">
+          <div class="quick-session-title"><a class="text-link" href="{% url 'plan-detail' plan.pk %}">{{ plan.number }}. verzió</a> · {{ plan.get_status_display }}{% if plan.stale %} · elavult{% endif %}</div>
+          <div class="quick-session-time">Kockázat: {{ plan.risk }} · hiány: {{ plan.deficit_minutes }} perc</div>
+        </div>
+        {% if plan.status == "active" or plan.status == "superseded" %}
+        <form method="post" action="{% url 'plan-restore' plan.pk %}">{% csrf_token %}<button class="secondary" type="submit">Újratervezés ebből</button></form>
+        {% endif %}
+      </div>
+      {% empty %}<div class="empty-state">Még nincs tervverziód.</div>{% endfor %}
+    </section>
+  </div>
+
+  <aside class="dashboard-aside">
+    <section class="card">
+      <div class="section-heading"><div><h2>Tantárgyi haladás</h2><p>Teljesült és ütemezett munka.</p></div></div>
+      <div class="side-list">
+        {% for item in course_progress %}
+        <div class="course-row">
+          <span class="course-dot" style="background:{{ item.color }}"></span>
+          <div class="course-main">
+            <div class="course-name">{{ item.course.name }}</div>
+            <div class="course-meta">{{ item.completed_minutes }} perc teljesült · {{ item.planned_minutes }} perc tervezve</div>
+            <div class="progress-track"><div class="progress-fill" style="width:{{ item.percent }}%;background:{{ item.color }}"></div></div>
+          </div>
+          <span class="course-percent">{{ item.percent }}%</span>
+        </div>
+        {% empty %}<div class="empty-state">Hozz létre egy tantárgyat a haladás követéséhez.</div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading"><div><h2>Határidők és teendők</h2><p>Az aktív feladatok sorrendben.</p></div><a class="text-link" href="{% url 'task-create' %}">+ Új teendő</a></div>
+      <div class="deadline-list">
+        {% for task in deadline_tasks %}
+        <div class="deadline-item">
+          <div><div class="deadline-title">{{ task.title }}</div><div class="deadline-course">{{ task.course.name }} · {{ task.get_kind_display }}</div></div>
+          <span class="badge {{ task.deadline_tone }}">{{ task.deadline_badge }}</span>
+          <div class="deadline-date">{{ task.due_date|date:"Y. M. d." }} · {{ task.accepted_estimate_minutes }} perc becslés</div>
+        </div>
+        {% empty %}<div class="empty-state">Nincs aktív feladat. Adj hozzá egyet a kezdéshez.</div>{% endfor %}
+      </div>
+      {% if overdue_tasks %}
+      <ul class="overdue-list">{% for task in overdue_tasks %}<li>{{ task.title }} · lejárt határidő</li>{% endfor %}</ul>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="section-heading"><div><h2>Gyors műveletek</h2><p>Tervezési alapok frissítése.</p></div></div>
+      <div class="side-list">
+        <a class="button secondary" href="{% url 'availability-page' %}">Heti időbeosztás</a>
+        <a class="button secondary" href="{% url 'planner-settings-page' %}">Heti cél és blokkhossz</a>
+        <a class="button secondary" href="{% url 'estimates-page' %}">Becslések áttekintése</a>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<div class="overlay" data-session-dialog aria-hidden="true">
+  <section class="session-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div><h2 data-dialog-title id="dialog-title">Tanulási alkalom</h2><p data-dialog-subtitle></p></div>
+      <button class="dialog-close" type="button" aria-label="Bezárás" data-dialog-close>×</button>
+    </div>
+    <p class="muted" style="font-size:11px">Rögzítsd az alkalom állapotát. A tényleges idő a személyes tempó becslését segíti.</p>
+    <form method="post" data-session-action>
+      {% csrf_token %}
+      <input type="hidden" name="status">
+      <div data-partial-fields hidden>
+        <label for="session-actual-minutes">Tényleges tanulási idő (perc)</label>
+        <input id="session-actual-minutes" name="actual_minutes" type="number" min="1" max="120" required>
+        <button type="submit">Részleges alkalom rögzítése</button>
+      </div>
+    </form>
+    <div class="dialog-actions">
+      <button type="button" data-status-choice="completed">Teljesült</button>
+      <button class="secondary" type="button" data-status-choice="partial">Részleges</button>
+      <button class="danger" type="button" data-status-choice="missed">Elmaradt</button>
+    </div>
+    <form method="post" action="{% url 'plan-preview' %}" style="margin-top:16px">
+      {% csrf_token %}
+      <button class="secondary" type="submit">Áthelyezés keresése új tervelőnézettel</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

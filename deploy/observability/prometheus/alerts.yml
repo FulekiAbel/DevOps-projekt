@@ -1,0 +1,43 @@
+groups:
+  - name: study-planner-slo
+    rules:
+      - alert: ApiServerErrorRateHigh
+        expr: |
+          sum(rate(study_planner_http_requests_total{status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(study_planner_http_requests_total{status!~"4.."}[5m])), 0.001) > 0.01
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: API szerverhibák aránya meghaladja az 1%-ot
+      - alert: ApiP95LatencyHigh
+        expr: |
+          histogram_quantile(0.95, sum(rate(study_planner_http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: API p95 válaszidő meghaladja az 500 ms-t
+      - alert: PlannerP95LatencyHigh
+        expr: |
+          histogram_quantile(0.95, sum(rate(study_planner_plan_generation_seconds_bucket[5m])) by (le)) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Szabályalapú tervezés p95 ideje meghaladja a 2 másodpercet
+      - alert: PlannerHardConstraintViolation
+        expr: increase(study_planner_plan_constraint_violations_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: A tervező kemény ütemezési korlátot sértő tervet állított elő
+      - alert: AIRequestLatencyHigh
+        expr: histogram_quantile(0.95, sum(rate(study_planner_ai_request_duration_seconds_bucket[5m])) by (le)) > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Az AI-várakozás p95 értéke túllépte a 10 másodperces időkorlátot

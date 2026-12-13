@@ -1,0 +1,86 @@
+{
+  "title": "Tanulási terv helyi állapot",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP kérések / másodperc",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{"expr": "sum by (status) (rate(study_planner_http_requests_total[5m]))", "legendFormat": "{{status}}"}]
+    },
+    {
+      "id": 2,
+      "title": "API válaszidő p95",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(study_planner_http_request_duration_seconds_bucket[5m])) by (le, route))", "legendFormat": "{{route}}"}]
+    },
+    {
+      "id": 3,
+      "title": "AI fallback",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [{"expr": "sum by (reason) (rate(study_planner_ai_fallback_total[5m]))", "legendFormat": "{{reason}}"}]
+    },
+    {
+      "id": 4,
+      "title": "Tervgenerálás p95",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(study_planner_plan_generation_seconds_bucket[5m])) by (le))", "legendFormat": "p95"}]
+    },
+    {
+      "id": 5,
+      "title": "Alkalmazás és adatbázis állapota",
+      "type": "stat",
+      "gridPos": {"h": 5, "w": 12, "x": 0, "y": 16},
+      "targets": [{"expr": "up{job=~\"study-planner|postgres\"}", "legendFormat": "{{job}}"}]
+    },
+    {
+      "id": 6,
+      "title": "AI-várakozás p95",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(study_planner_ai_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "AI p95"}]
+    },
+    {
+      "id": 7,
+      "title": "Planner-hibák és keménykorlát-sértések",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+      "targets": [
+        {"expr": "rate(study_planner_plan_generation_failures_total[5m])", "legendFormat": "Sikertelen terv"},
+        {"expr": "rate(study_planner_plan_constraint_violations_total[5m])", "legendFormat": "Keménykorlát-sértés"}
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Klaszter és szolgáltatás állapot (Cluster & Pod State)",
+      "type": "stat",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 32},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up",
+          "instant": true,
+          "legendFormat": "Scrape: {{job}} / {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (namespace, pod, phase) (kube_pod_status_phase{phase=~\"Pending|Failed|Unknown\"})",
+          "instant": true,
+          "legendFormat": "Pod: {{namespace}}/{{pod}} ({{phase}})"
+        },
+        {
+          "refId": "C",
+          "expr": "sum by (namespace, pod, container) (kube_pod_container_status_waiting)",
+          "instant": true,
+          "legendFormat": "Waiting: {{namespace}}/{{pod}}/{{container}}"
+        }
+      ]
+    }
+  ]
+}

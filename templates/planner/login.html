@@ -1,0 +1,20 @@
+{% extends "planner/base.html" %}
+{% block title %}Belépés · Study-Track{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <a class="brand" href="{% url 'login' %}">
+    <span class="brand-mark" aria-hidden="true">ST</span>
+    <span class="brand-name">study<span>track</span></span>
+  </a>
+  <h1>Üdv újra!</h1>
+  <p>Lépj be, és folytasd a tanulási tervedet.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+    <label for="id_email">E-mail-cím</label><input id="id_email" name="email" type="email" autocomplete="email" required>
+    <label for="id_password">Jelszó</label><input id="id_password" name="password" type="password" autocomplete="current-password" required>
+    <p><button type="submit">Belépés</button></p>
+  </form>
+  <p>Még nincs fiókod? <a href="{% url 'register' %}">Regisztráció</a></p>
+</section>
+{% endblock %}

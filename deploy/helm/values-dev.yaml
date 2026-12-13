@@ -1,0 +1,11 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/fulekiabel/devops-projekt
+  tag: latest
+  digest: ""
+secretName: study-planner-dev-secrets
+database:
+  name: study_planner_dev
+  user: study_planner_dev
+ingress:
+  host: study-planner.localhost

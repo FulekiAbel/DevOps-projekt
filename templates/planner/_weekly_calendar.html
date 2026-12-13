@@ -1,0 +1,50 @@
+<section class="card calendar-card" aria-label="Heti tanulási naptár">
+  <div class="section-heading">
+    <div>
+      <h2>{% if plan %}Terv heti naptára{% else %}Heti naptár{% endif %}</h2>
+      <p>Budapesti idő · halvány sávok: beállított elérhetőség</p>
+    </div>
+    <div class="week-controls" aria-label="Hét léptetése">
+      <a href="{{ calendar_base_url }}?week={{ previous_week|date:'Y-m-d' }}" aria-label="Előző hét">‹</a>
+      <a href="{{ calendar_base_url }}?week={{ today_week|date:'Y-m-d' }}">Ma</a>
+      <a href="{{ calendar_base_url }}?week={{ next_week|date:'Y-m-d' }}" aria-label="Következő hét">›</a>
+    </div>
+  </div>
+  <div class="calendar-scroll">
+    <div class="calendar">
+      <div class="calendar-head">
+        <div class="calendar-time-head"></div>
+        {% for day in calendar.calendar_days %}
+        <div class="calendar-day-head{% if day.is_today %} today{% endif %}">
+          <span>{{ day.name }}</span><strong>{{ day.date|date:"d" }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="calendar-body">
+        <div class="calendar-hours">
+          {% for hour in calendar.calendar_hours %}<span class="calendar-hour" style="top:{% widthratio forloop.counter0 1 60 %}px">{{ hour|stringformat:"02d" }}:00</span>{% endfor %}
+        </div>
+        {% for day in calendar.calendar_days %}
+        <div class="calendar-day" aria-label="{{ day.name }} {{ day.date|date:'Y. m. d.' }}">
+          {% for band in day.availability %}<div class="availability-band" style="top:{{ band.top }}px;height:{{ band.height }}px"></div>{% endfor %}
+          {% for break in day.breaks %}<div class="break-band" style="top:{{ break.top }}px;height:{{ break.height }}px" aria-label="10 perces szünet">Szünet</div>{% endfor %}
+          {% for session in day.sessions %}
+            {% if session.status == "planned" and session.id %}
+            <button type="button" class="study-block" style="top:{{ session.top }}px;height:{{ session.height }}px;--course-color:{{ session.color }};--course-bg:{{ session.background }}" data-session-open data-task-title="{{ session.task_title }}" data-course-name="{{ session.course_name }}" data-time-label="{{ session.time_label }}" data-status-url="{{ session.status_url }}" aria-label="{{ session.task_title }}, {{ session.time_label }}, {{ session.status_label }}">
+            {% else %}
+            <div class="study-block" style="top:{{ session.top }}px;height:{{ session.height }}px;--course-color:{{ session.color }};--course-bg:{{ session.background }}" aria-label="{{ session.task_title }}, {{ session.time_label }}, {{ session.status_label }}">
+            {% endif %}
+              <span class="block-course">{{ session.course_name }}</span>
+              <span class="block-title">{{ session.task_title }}</span>
+              <span class="block-time">{{ session.time_label }}</span>
+              <span class="badge {{ session.status_tone }}">{{ session.status_label }}</span>
+            {% if session.status == "planned" and session.id %}</button>{% else %}</div>{% endif %}
+          {% empty %}
+            <div class="calendar-empty">Nincs tervezett alkalom</div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>

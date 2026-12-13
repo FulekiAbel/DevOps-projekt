@@ -1,0 +1,14 @@
+{% extends "planner/base.html" %}
+{% block title %}Regisztráció · Study-Track{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <a class="brand" href="{% url 'register' %}">
+    <span class="brand-mark" aria-hidden="true">ST</span>
+    <span class="brand-name">study<span>track</span></span>
+  </a>
+  <h1>Hozd létre a fiókodat</h1>
+  <p>Állítsd össze a saját, rugalmas tanulási tervedet.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Regisztráció</button></form>
+  <p>Van már fiókod? <a href="{% url 'login' %}">Belépés</a></p>
+</section>
+{% endblock %}

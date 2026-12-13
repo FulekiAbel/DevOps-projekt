@@ -1,0 +1,57 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*sealed-secret*key*
+*.kubeconfig
+
+# Local data and backups
+backups/
+*.dump
+*.sql
+*.sqlite3
+*.db
+
+# Python, test, and tool caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+playwright-report/
+test-results/
+.playwright/
+
+# Build output and editor files
+staticfiles/
+dist/
+build/
+*.egg-info/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.tar
+*.zip
+*.bak
+*.tmp
+*~
+
+# Not required by the runtime image
+.git/
+.github/modernize/.runtime/
+deploy/
+docs/
+tests/
+scripts/
+README.md
+AGENTS.md
+PROMPT.md

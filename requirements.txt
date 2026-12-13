@@ -1,0 +1,8 @@
+Django==5.2.20
+whitenoise==6.9.0
+djangorestframework==3.18.3
+drf-spectacular==0.28.0
+psycopg[binary]==3.2.12
+prometheus-client==0.23.1
+gunicorn==23.0.0
+

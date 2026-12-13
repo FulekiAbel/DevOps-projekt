@@ -1,0 +1,2251 @@
+openapi: 3.0.3
+info:
+  title: Tanulási terv API
+  version: 1.0.0
+  description: Hallgatói tanulási tervek és előrehaladás kezelése.
+paths:
+  /api/auth/login/:
+    post:
+      operationId: api_auth_login_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+            examples:
+              PéldaBelépés:
+                value:
+                  email: hallgato@example.invalid
+                  password: Example-only-not-a-real-password
+                summary: Példa belépés
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticatedUser'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/auth/logout/:
+    post:
+      operationId: api_auth_logout_create
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/auth/password/:
+    post:
+      operationId: api_auth_password_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/auth/register/:
+    post:
+      operationId: api_auth_register_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+            examples:
+              PéldaRegisztráció:
+                value:
+                  email: hallgato@example.invalid
+                  password: Example-only-not-a-real-password
+                summary: Példa regisztráció
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Registration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Registration'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticatedUser'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/availability/exceptions/:
+    get:
+      operationId: api_availability_exceptions_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AvailabilityException'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    post:
+      operationId: api_availability_exceptions_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityException'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityException'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityException'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityException'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/availability/exceptions/{id}/:
+    get:
+      operationId: api_availability_exceptions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this availability exception.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityException'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    put:
+      operationId: api_availability_exceptions_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this availability exception.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityException'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityException'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityException'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityException'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    patch:
+      operationId: api_availability_exceptions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this availability exception.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAvailabilityException'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAvailabilityException'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAvailabilityException'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityException'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    delete:
+      operationId: api_availability_exceptions_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this availability exception.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/availability/weekly/:
+    get:
+      operationId: api_availability_weekly_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WeeklyAvailability'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    post:
+      operationId: api_availability_weekly_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeeklyAvailability'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WeeklyAvailability'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WeeklyAvailability'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyAvailability'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/availability/weekly/{id}/:
+    get:
+      operationId: api_availability_weekly_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this weekly availability rule.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyAvailability'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    put:
+      operationId: api_availability_weekly_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this weekly availability rule.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeeklyAvailability'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WeeklyAvailability'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WeeklyAvailability'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyAvailability'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    patch:
+      operationId: api_availability_weekly_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this weekly availability rule.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWeeklyAvailability'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedWeeklyAvailability'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedWeeklyAvailability'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyAvailability'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    delete:
+      operationId: api_availability_weekly_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this weekly availability rule.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/courses/:
+    get:
+      operationId: api_courses_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    post:
+      operationId: api_courses_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Course'
+            examples:
+              TantárgyLétrehozása:
+                value:
+                  name: Matematika
+                summary: Tantárgy létrehozása
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Course'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Course'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/courses/{id}/:
+    get:
+      operationId: api_courses_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this course.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    put:
+      operationId: api_courses_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this course.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Course'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Course'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Course'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    patch:
+      operationId: api_courses_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this course.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCourse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCourse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCourse'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/courses/{id}/archive/:
+    post:
+      operationId: api_courses_archive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this course.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Course'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Course'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Course'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/plans/:
+    get:
+      operationId: api_plans_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanVersion'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/plans/{id}/:
+    get:
+      operationId: api_plans_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this plan version.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanVersion'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/plans/{id}/approve/:
+    post:
+      operationId: api_plans_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this plan version.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanVersion'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlanVersion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanVersion'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanVersion'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/plans/{id}/reject/:
+    post:
+      operationId: api_plans_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this plan version.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanVersion'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlanVersion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanVersion'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanVersion'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/plans/{id}/restore/:
+    post:
+      operationId: api_plans_restore_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this plan version.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanVersion'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlanVersion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanVersion'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanVersion'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/plans/preview/:
+    post:
+      operationId: api_plans_preview_create
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanVersion'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/sessions/:
+    get:
+      operationId: api_sessions_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudySession'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/sessions/{id}/:
+    get:
+      operationId: api_sessions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this study session.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudySession'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    patch:
+      operationId: api_sessions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this study session.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStudySession'
+            examples:
+              ElkészültAlkalomRögzítése:
+                value:
+                  status: completed
+                  actual_minutes: 50
+                summary: Elkészült alkalom rögzítése
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStudySession'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStudySession'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudySession'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/settings/:
+    get:
+      operationId: api_settings_retrieve
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannerSettings'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    put:
+      operationId: api_settings_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlannerSettings'
+            examples:
+              TervezésiBeállításokMódosítása:
+                value:
+                  weekly_target_minutes: 600
+                  daily_max_minutes: 180
+                  block_minutes: 50
+                summary: Tervezési beállítások módosítása
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlannerSettings'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlannerSettings'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannerSettings'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    patch:
+      operationId: api_settings_partial_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlannerSettings'
+            examples:
+              TervezésiBeállításokMódosítása:
+                value:
+                  weekly_target_minutes: 600
+                  daily_max_minutes: 180
+                  block_minutes: 50
+                summary: Tervezési beállítások módosítása
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPlannerSettings'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPlannerSettings'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannerSettings'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/tasks/:
+    get:
+      operationId: api_tasks_list
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    post:
+      operationId: api_tasks_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+            examples:
+              VizsgafeladatLétrehozása:
+                value:
+                  course: 1
+                  title: Első vizsga
+                  kind: exam
+                  difficulty: medium
+                  quantity: 2
+                  due_date: '2030-01-31'
+                  due_time: 09:00:00
+                  accepted_estimate_minutes: 90
+                summary: Vizsgafeladat létrehozása
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Task'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Task'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/tasks/{id}/:
+    get:
+      operationId: api_tasks_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this task.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    put:
+      operationId: api_tasks_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this task.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Task'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Task'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+    patch:
+      operationId: api_tasks_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this task.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTask'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTask'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTask'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/tasks/{id}/accept-estimate/:
+    post:
+      operationId: api_tasks_accept_estimate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this task.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EstimateAcceptance'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EstimateAcceptance'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EstimateAcceptance'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstimateAccepted'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/tasks/{id}/archive/:
+    post:
+      operationId: api_tasks_archive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this task.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Task'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Task'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+  /api/tasks/{id}/estimate/:
+    post:
+      operationId: api_tasks_estimate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this task.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Task'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Task'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstimateSuggestion'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Validation error
+        '403':
+          description: Authentication, authorization or CSRF failure
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '404':
+          description: Resource not found for the authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+components:
+  schemas:
+    AiStatusEnum:
+      enum:
+      - disabled
+      - valid
+      - rejected
+      - error
+      type: string
+      description: |-
+        * `disabled` - disabled
+        * `valid` - valid
+        * `rejected` - rejected
+        * `error` - error
+    AuthenticatedUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+      required:
+      - email
+      - id
+    AvailabilityException:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date
+        is_closed:
+          type: boolean
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        end_time:
+          type: string
+          format: time
+          nullable: true
+      required:
+      - date
+      - id
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        archived:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - archived
+      - created_at
+      - id
+      - name
+    DifficultyEnum:
+      enum:
+      - easy
+      - medium
+      - hard
+      type: string
+      description: |-
+        * `easy` - Könnyű
+        * `medium` - Közepes
+        * `hard` - Nehéz
+    EstimateAcceptance:
+      type: object
+      properties:
+        minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 25
+      required:
+      - minutes
+    EstimateAccepted:
+      type: object
+      properties:
+        accepted_estimate_minutes:
+          type: integer
+      required:
+      - accepted_estimate_minutes
+    EstimateSuggestion:
+      type: object
+      properties:
+        rule_minutes:
+          type: integer
+        ai_status:
+          $ref: '#/components/schemas/AiStatusEnum'
+        ai_minutes:
+          type: integer
+          nullable: true
+        accepted_minutes:
+          type: integer
+        reasoning:
+          type: string
+      required:
+      - accepted_minutes
+      - ai_minutes
+      - ai_status
+      - reasoning
+      - rule_minutes
+    KindEnum:
+      enum:
+      - exam
+      - assignment
+      - reading
+      type: string
+      description: |-
+        * `exam` - Vizsga
+        * `assignment` - Beadandó
+        * `reading` - Olvasási feladat
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - password
+    Message:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    PasswordChange:
+      type: object
+      properties:
+        old_password:
+          type: string
+          writeOnly: true
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 10
+      required:
+      - new_password
+      - old_password
+    PatchedAvailabilityException:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date
+        is_closed:
+          type: boolean
+        start_time:
+          type: string
+          format: time
+          nullable: true
+        end_time:
+          type: string
+          format: time
+          nullable: true
+    PatchedCourse:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        archived:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedPlannerSettings:
+      type: object
+      properties:
+        weekly_target_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        daily_max_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        block_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+    PatchedStudySession:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        plan:
+          type: integer
+          readOnly: true
+        task:
+          type: integer
+          readOnly: true
+        starts_at:
+          type: string
+          format: date-time
+          readOnly: true
+        ends_at:
+          type: string
+          format: date-time
+          readOnly: true
+        planned_minutes:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StudySessionStatusEnum'
+        actual_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+    PatchedTask:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        course:
+          type: integer
+        title:
+          type: string
+          maxLength: 180
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        difficulty:
+          $ref: '#/components/schemas/DifficultyEnum'
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        quantity_unit:
+          type: string
+          readOnly: true
+        is_overdue:
+          type: boolean
+          readOnly: true
+        due_date:
+          type: string
+          format: date
+        due_time:
+          type: string
+          format: time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        accepted_estimate_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+    PatchedWeeklyAvailability:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        weekday:
+          allOf:
+          - $ref: '#/components/schemas/WeekdayEnum'
+          minimum: 0
+          maximum: 6
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+    PlanVersion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PlanVersionStatusEnum'
+          readOnly: true
+        stale:
+          type: boolean
+          readOnly: true
+        snapshot:
+          readOnly: true
+        deficit_minutes:
+          type: integer
+          readOnly: true
+        risk:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudySession'
+          readOnly: true
+      required:
+      - approved_at
+      - created_at
+      - deficit_minutes
+      - id
+      - number
+      - risk
+      - sessions
+      - snapshot
+      - stale
+      - status
+    PlanVersionStatusEnum:
+      enum:
+      - preview
+      - active
+      - superseded
+      - rejected
+      type: string
+      description: |-
+        * `preview` - Előnézet
+        * `active` - Aktív
+        * `superseded` - Lecserélt
+        * `rejected` - Elutasított
+    PlannerSettings:
+      type: object
+      properties:
+        weekly_target_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        daily_max_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        block_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+    Registration:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          minLength: 10
+      required:
+      - email
+      - password
+    StudySession:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        plan:
+          type: integer
+          readOnly: true
+        task:
+          type: integer
+          readOnly: true
+        starts_at:
+          type: string
+          format: date-time
+          readOnly: true
+        ends_at:
+          type: string
+          format: date-time
+          readOnly: true
+        planned_minutes:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StudySessionStatusEnum'
+        actual_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+      required:
+      - ends_at
+      - id
+      - plan
+      - planned_minutes
+      - starts_at
+      - task
+    StudySessionStatusEnum:
+      enum:
+      - planned
+      - completed
+      - partial
+      - missed
+      type: string
+      description: |-
+        * `planned` - Tervezett
+        * `completed` - Teljesült
+        * `partial` - Részleges
+        * `missed` - Elmaradt
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        course:
+          type: integer
+        title:
+          type: string
+          maxLength: 180
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        difficulty:
+          $ref: '#/components/schemas/DifficultyEnum'
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        quantity_unit:
+          type: string
+          readOnly: true
+        is_overdue:
+          type: boolean
+          readOnly: true
+        due_date:
+          type: string
+          format: date
+        due_time:
+          type: string
+          format: time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        accepted_estimate_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - course
+      - difficulty
+      - due_date
+      - id
+      - is_overdue
+      - kind
+      - quantity
+      - quantity_unit
+      - title
+    TaskStatusEnum:
+      enum:
+      - active
+      - completed
+      - archived
+      type: string
+      description: |-
+        * `active` - Aktív
+        * `completed` - Kész
+        * `archived` - Archivált
+    WeekdayEnum:
+      enum:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      type: integer
+      description: |-
+        * `0` - Hétfő
+        * `1` - Kedd
+        * `2` - Szerda
+        * `3` - Csütörtök
+        * `4` - Péntek
+        * `5` - Szombat
+        * `6` - Vasárnap
+    WeeklyAvailability:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        weekday:
+          allOf:
+          - $ref: '#/components/schemas/WeekdayEnum'
+          minimum: 0
+          maximum: 6
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - id
+      - start_time
+      - weekday
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

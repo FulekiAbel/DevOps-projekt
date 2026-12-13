@@ -1,0 +1,199 @@
+name: Release
+on:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_DB: study_planner_test
+          POSTGRES_USER: study_planner_test
+          POSTGRES_PASSWORD: local-ci-placeholder
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U study_planner_test -d study_planner_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: ci-placeholder-key-not-for-deployment
+      POSTGRES_DB: study_planner_test
+      POSTGRES_USER: study_planner_test
+      POSTGRES_PASSWORD: local-ci-placeholder
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: 5432
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-python@v5.6.0
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt pip-audit==2.9.0
+      - run: python -m playwright install --with-deps chromium
+      - run: ruff check config planner tests scripts manage.py
+      - run: ruff format --check config planner tests scripts manage.py
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py spectacular --file docs/api/openapi.yaml --validate
+      - uses: azure/setup-helm@v4.3.0
+        with:
+          version: v3.17.3
+      - run: |
+          mkdir -p "$RUNNER_TEMP/helm-rendered"
+          for environment in dev staging prod; do
+            helm lint deploy/helm -f "deploy/helm/values-$environment.yaml"
+            helm template study-planner deploy/helm -f "deploy/helm/values-$environment.yaml" > "$RUNNER_TEMP/helm-rendered/$environment.yaml"
+          done
+      - name: Block critical findings in rendered Kubernetes configuration
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: ${{ runner.temp }}/helm-rendered
+          scanners: misconfig
+          severity: CRITICAL
+          exit-code: "1"
+      - run: pytest
+      - run: pip-audit -r requirements.txt
+      - name: Block critical source, dependency, secret and configuration findings
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          format: table
+          severity: CRITICAL
+          exit-code: "1"
+      - name: Save complete source and dependency scan report
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          format: json
+          output: trivy-fs-report.json
+          exit-code: "0"
+      - name: Save rendered Kubernetes configuration scan report
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: ${{ runner.temp }}/helm-rendered
+          scanners: misconfig
+          format: json
+          output: trivy-rendered-config-report.json
+          exit-code: "0"
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: release-source-scan-report
+          path: |
+            trivy-fs-report.json
+            trivy-rendered-config-report.json
+          if-no-files-found: error
+
+  build-scan-publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image-digest: ${{ steps.publish.outputs.digest }}
+      image-name: ${{ steps.image.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - id: image
+        shell: bash
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3.10.0
+      - id: build
+        uses: docker/build-push-action@v6.18.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ github.sha }}
+            ${{ steps.image.outputs.name }}:${{ github.ref_name }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          format: table
+          severity: CRITICAL
+          exit-code: "1"
+      - name: Save complete container scan report
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          format: json
+          output: trivy-image-report.json
+          exit-code: "0"
+      - uses: anchore/sbom-action@v0.19.0
+        with:
+          image: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          artifact-name: study-planner-${{ github.ref_name }}.spdx.json
+          output-file: study-planner.spdx.json
+          upload-artifact: true
+      - uses: docker/login-action@v3.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: publish
+        shell: bash
+        env:
+          IMAGE_NAME: ${{ steps.image.outputs.name }}
+          COMMIT_SHA: ${{ github.sha }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -o pipefail
+          push_output="$(docker push "$IMAGE_NAME:$COMMIT_SHA" 2>&1)"
+          echo "$push_output"
+          digest="$(printf '%s\n' "$push_output" | sed -n 's/.*digest: \(sha256:[a-f0-9]*\).*/\1/p' | tail -n 1)"
+          if [ -z "$digest" ]; then
+            echo "Could not read the pushed image digest." >&2
+            exit 1
+          fi
+          docker push "$IMAGE_NAME:$RELEASE_TAG"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$digest" > release-image-digest.txt
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: release-security-evidence
+          path: |
+            release-image-digest.txt
+            trivy-image-report.json
+            study-planner.spdx.json
+          if-no-files-found: error
+
+  update-dev-gitops:
+    needs: build-scan-publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pin verified image digest in dev values
+        env:
+          IMAGE_DIGEST: ${{ needs.build-scan-publish.outputs.image-digest }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          python -c "from pathlib import Path; import os,re; p=Path('deploy/helm/values-dev.yaml'); t=p.read_text(); p.write_text(re.sub(r'(?m)^  digest:.*$', '  digest: \"'+os.environ['IMAGE_DIGEST']+'\"', t))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/helm/values-dev.yaml
+          git diff --cached --quiet || git commit -m "Deploy verified image to dev"
+          git push origin "$DEFAULT_BRANCH"
+

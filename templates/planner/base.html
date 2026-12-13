@@ -1,0 +1,95 @@
+{% load static %}
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>{% block title %}Study-Track · Tanulástervező{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'planner/app.css' %}">
+  <script defer src="{% static 'planner/app.js' %}"></script>
+</head>
+<body>
+{% if request.user.is_authenticated %}
+<div class="app-shell">
+  <button class="mobile-backdrop" type="button" aria-label="Menü bezárása" data-mobile-backdrop></button>
+  <aside class="sidebar" data-sidebar>
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 18.5V6.8a1.8 1.8 0 0 1 1.8-1.8H19v14H6.8A1.8 1.8 0 0 1 5 17.2"></path>
+          <path d="M8 9h8M8 12h6M8 15h4"></path>
+        </svg>
+      </span>
+      <span class="brand-name">study<span>track</span></span>
+    </a>
+    <div class="nav-caption">Munkaterület</div>
+    <nav class="side-nav" aria-label="Fő navigáció">
+      <a href="{% url 'dashboard' %}" aria-current="{% if request.resolver_match.url_name == 'dashboard' %}page{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="5" rx="2"></rect><rect x="13" y="10" width="8" height="11" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect></svg>
+        <span>Áttekintés / Naptár</span>
+      </a>
+      <a href="{% url 'course-create' %}" aria-current="{% if request.resolver_match.url_name == 'course-create' or request.resolver_match.url_name == 'task-create' %}page{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"></path><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h6"></path></svg>
+        <span>Tantárgyak és feladatok</span>
+      </a>
+      <a href="{% url 'availability-page' %}" aria-current="{% if request.resolver_match.url_name == 'availability-page' or request.resolver_match.url_name == 'planner-settings-page' %}page{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg>
+        <span>Elérhetőség és beállítások</span>
+      </a>
+      <a href="{% url 'estimates-page' %}" aria-current="{% if request.resolver_match.url_name == 'estimates-page' %}page{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16"></path><path d="m7 15 4-4 3 2 5-6"></path><circle cx="19" cy="7" r="1"></circle></svg>
+        <span>Becslések</span>
+      </a>
+      <a href="{% url 'dashboard' %}#plans">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h8l4 4v14H7z"></path><path d="M15 3v5h5M10 13h6M10 17h6"></path></svg>
+        <span>Tervverziók</span>
+      </a>
+      <a href="{% url 'password-change' %}" aria-current="{% if request.resolver_match.url_name == 'password-change' %}page{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg>
+        <span>Jelszó és fiók</span>
+      </a>
+    </nav>
+    <div class="sidebar-spacer"></div>
+    <div class="profile">
+      <span class="avatar" aria-hidden="true">{{ request.user.email|slice:":1"|upper }}</span>
+      <div class="profile-copy">
+        <div class="profile-name">{% if request.user.get_full_name %}{{ request.user.get_full_name }}{% else %}{{ request.user.email }}{% endif %}</div>
+        <div class="profile-sub">Hallgatói fiók</div>
+      </div>
+      <form class="logout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Kilépés</button></form>
+    </div>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="topbar-context">
+        <button class="mobile-menu" type="button" aria-label="Navigáció megnyitása" aria-expanded="false" data-menu-toggle>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        {% if week_start %}
+        <div class="week-context">
+          <span class="eyebrow">Heti tervezés</span>
+          <span class="week-title">{{ week_start|date:"Y. M. d." }} – {{ week_end|date:"M. d." }}</span>
+        </div>
+        {% else %}
+        <div class="week-context"><span class="eyebrow">Személyes tanulástervező</span><span class="week-title">Tanulási munkaterület</span></div>
+        {% endif %}
+      </div>
+      <div class="quick-actions">
+        <a class="button secondary" href="{% url 'task-create' %}" data-testid="quick-task-create">+ Új feladat</a>
+        <form method="post" action="{% url 'plan-preview' %}">{% csrf_token %}<button type="submit" aria-label="Terv előnézete">Új tervelőnézet</button></form>
+      </div>
+    </header>
+    <main class="page-content">
+      {% if messages %}<div class="messages" role="status">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% else %}
+<main class="auth-shell">
+  {% endif %}
+  {% block content %}{% endblock %}
+  </main>
+{% if request.user.is_authenticated %}
+  </div>
+</div>
+{% endif %}
+</body>
+</html>

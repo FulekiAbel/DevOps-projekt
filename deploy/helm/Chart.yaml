@@ -1,0 +1,6 @@
+apiVersion: v2
+name: study-planner
+description: Django study planner and PostgreSQL for a local k3d environment
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
